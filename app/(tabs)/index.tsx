@@ -1,98 +1,103 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useEffect, useState } from "react";
+import { Alert, Dimensions, Pressable, StyleSheet, Text } from "react-native";
+import { View } from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
 
-export default function HomeScreen() {
+type Jogador = 'x' | 'o' | null;
+type Tabuleiro = Jogador[];
+
+const windowDimensions = Dimensions.get('window');
+const screenDimensions = Dimensions.get('screen');
+const tamanhoTela = windowDimensions.width - 40;
+//um terço da tela é o quadrado
+const tamanhoQuadrado = tamanhoTela / 3;
+
+export default function JogoDaVelha() {
+  const [tabuleiro, setTabuleiro] = useState<Jogador[]>(Array(9).fill(null));
+  const [vezDoJogador, setVezDoJogador] = useState<'x' | 'o'>('x');
+  const [dimensions, setDimensions] = useState({
+    window: windowDimensions,
+    screen: screenDimensions,
+  });
+
+  useEffect(() => {
+    const subscription = Dimensions.addEventListener(
+      'change',
+      ({ window, screen }) => {
+        setDimensions({ window, screen });
+      },
+    );
+    return () => subscription?.remove();
+  }, []); //adiciona o [] pois sem isso o react recria o ouvinte da tela toda vez ao clicar no quadrado(desempenho)
+
+  const jogada = (index: number) => {
+    if (tabuleiro[index] !== null) { //casa já preenchida
+      return;
+    } else {
+      const tabuleiroAtualizado = [...tabuleiro];
+      tabuleiroAtualizado[index] = vezDoJogador;
+      setTabuleiro(tabuleiroAtualizado);
+      setVezDoJogador(vezDoJogador === 'x' ? 'o' : 'x');
+    }
+  }
+
+
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      <Text> Jogo da velha:</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <View style={styles.tabuleiro}>
+        {tabuleiro.map((quadrado, index) =>
+          <Pressable
+            key={index}
+            onPress={() => jogada(index)}
+            style={styles.quadrado}
+          >
+            <Text>
+              {quadrado}
+            </Text>
+
+          </Pressable>
+        )}
+
+      </View>
+
+
+    </View>
   );
+
+
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+
+
+
+  container:{
+    flex: 1,
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    padding: 20
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+
+  tabuleiro: {
+    width: tamanhoTela,
+    height: tamanhoTela,
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    margin:60
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+
+  quadrado: {
+    width: tamanhoQuadrado,
+    height: tamanhoQuadrado,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#131313',
   },
+
+
 });
